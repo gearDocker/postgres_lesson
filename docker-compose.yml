@@ -1,0 +1,33 @@
+# version: '3.8'
+
+services:
+  # Сервис базы данных PostgreSQL
+  db:
+    # Используем официальную легковесную версию (Alpine)
+    image: postgres:15-alpine
+    # Задаем имя контейнера, чтобы было проще находить
+    container_name: postgres_lesson
+    # Переменные окружения (логин/пароль/название БД)
+    environment:
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: secret_password
+      POSTGRES_DB: school_db
+    # Пробрасываем порт 5432 на localhost
+    ports:
+      - "5432:5432"
+    # Настройка томов (volumes)
+    volumes:
+      # 1. Сохраняем данные базы на хост, чтобы они не пропали при перезапуске контейнера
+      - pgdata:/var/lib/postgresql/data
+      # 2. Подключаем папку с init.sql, чтобы скрипт выполнился автоматически при первом запуске
+      # - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    # Команда для здоровья-чек (опционально, но полезно)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U student -d school_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+# Описание томов
+volumes:
+  pgdata:
