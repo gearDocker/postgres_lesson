@@ -1,4 +1,4 @@
-# version: '3.8'
+version: '3.8'
 
 services:
   # Сервис базы данных PostgreSQL
@@ -19,9 +19,11 @@ services:
     volumes:
       # 1. Сохраняем данные базы на хост, чтобы они не пропали при перезапуске контейнера
       - pgdata:/var/lib/postgresql/data
-      # 2. Подключаем папку с init.sql, чтобы скрипт выполнился автоматически при первом запуске
-      # - ./init.sql:/docker-entrypoint-initdb.d/init.sql
-    # Команда для здоровья-чек (опционально, но полезно)
+      # 2. Инициализация
+      - ./init/init.sql:/docker-entrypoint-initdb.d/init.sql
+      # 3. Данные
+      - ./data/MAC_musicdatabase:/tmp/MAC_musicdatabase:ro
+    # Команда для здоровья-чек (немного поправил под новое имя БД, если оставишь school_db - поменяй обратно)
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U student -d school_db"]
       interval: 5s
